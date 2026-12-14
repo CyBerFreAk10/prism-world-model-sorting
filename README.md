@@ -1,5 +1,10 @@
 # PRISM: world-model-based robotic sorting (MuJoCo simulation MVP)
 
+![Randomised scenes](results/phase1/random_scenes.png)
+
+*12 randomised scenes: layout, lighting, table texture, robot base position and difficulty (cluster, bin edge, occluded).*
+
+
 An SO-101 arm sorts red/green/blue cubes into matching bins. Each control cycle runs observe, then
 propose candidate action chunks (ACT), then predict outcomes (learned world model), then score and pick,
 then execute the first k steps. The core experiment is an ablation: the same proposer with and without
