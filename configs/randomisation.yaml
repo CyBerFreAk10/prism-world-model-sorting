@@ -1,0 +1,46 @@
+# Per-mode randomisation. Each mode lists which factors are randomised; ranges below.
+# Cube positions + yaw are randomised in EVERY mode (otherwise the task is trivial).
+modes:
+  standard: []
+  layout:   [bin_layout]
+  lighting: [lighting]
+  texture:  [texture]
+  base:     [base_offset]
+  combined: [bin_layout, lighting, texture, base_offset]
+
+# Difficulty is orthogonal to mode. "easy" = normal spacing.
+difficulties: [easy, cluster, bin_edge, occluded]
+
+ranges:
+  cube_yaw: [-0.785, 0.785]          # +-45 deg covers every cube orientation (4-fold symmetry)
+  bin_layout:
+    shuffle_order: true              # which colour goes to which slot
+    azimuth_jitter: 0.12             # rad, around nominal slot azimuth
+    radius_jitter: 0.015             # m
+  lighting:
+    dir_cone: 0.9                    # rad from straight-down
+    diffuse: [0.25, 1.0]
+    ambient: [0.05, 0.45]
+    color_jitter: 0.25               # per-channel multiplicative tint, +-
+  texture:
+    n_textures: 6                    # built-in procedural textures to choose from
+    max_saturation: 0.35             # keep table colours desaturated so the task stays solvable
+    value: [0.25, 0.85]
+  base_offset:
+    xy: 0.02                         # +- m
+    yaw: 0.14                        # +- rad (~8 deg)
+
+difficulty:
+  cluster:
+    separation: [0.036, 0.045]       # cubes nearly touching
+  bin_edge:
+    gap_to_wall: [0.005, 0.02]       # one cube this far outside a bin wall
+    edge_yaw: [-0.15, 0.15]          # rad; that cube's yaw (faces ~parallel to the wall). WM set widens it.
+  occluded:
+    visible_fraction: [0.3, 0.8]     # one cube partly hidden under the arm (episode starts in 'ready' pose)
+    region: {x: [0.09, 0.15], y: [-0.045, 0.03]}
+
+validation:
+  max_resample: 50
+  ik_pos_tol: 0.003
+  ik_rot_tol: 0.05

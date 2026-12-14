@@ -1,0 +1,49 @@
+# Mistake-heavy expert data for the WORLD MODEL only (not used to train ACT).
+# Goal: plenty of failure outcomes -- 30-40% failed grasps, drops, early releases,
+# near-collisions/collisions (low_transit), and bin_edge scenes with rotated cubes.
+seed: 1
+
+motion:
+  max_joint_speed: 1.2
+  slow_joint_speed: 0.5
+  min_segment_steps: 3
+  transit_tip_z: 0.10
+  grip_open: 0.7
+  grip_open_wide: 1.0
+  close_steps: 8
+  settle_steps: 3
+  release_steps: 6
+
+recovery:
+  max_attempts_per_cube: 4
+  lifted_z: 0.03
+
+imperfect:
+  episode_prob: 1.0           # every episode has mistakes
+  recovery_mistake_prob: 0.5  # recoveries can go wrong too (otherwise every failure is followed by a clean fix)
+  types:
+    offset_grasp: 0.45
+    high_grasp: 0.2
+    early_release: 0.1
+    slip: 0.08
+    low_transit: 0.17         # carries the cube 1.5-3 cm up past walls/cubes
+  picks_affected: [2, 3]
+  offset_range: [0.012, 0.024]
+  high_range: [0.02, 0.03]
+  slip_grip: 0.38
+
+scene_overrides:              # merged into configs/randomisation.yaml for this dataset only
+  difficulty:
+    bin_edge:
+      edge_yaw: [-0.785, 0.785]   # rotated cubes near walls: the expert's hardest grasps
+
+dataset:
+  out_dir: data/wm_expert
+  n_episodes: 150
+  difficulty_weights: {easy: 0.25, cluster: 0.2, bin_edge: 0.35, occluded: 0.2}
+  seed_offset: 20000          # disjoint from the ACT set (0..149) and eval seeds (>= 100000)
+  splits: {train: 0.7, val: 0.15, test: 0.15}
+  eval_seed_base: 100000
+  image_compression: gzip
+  image_compression_level: 4
+  max_steps: 1050

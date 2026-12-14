@@ -1,0 +1,11 @@
+# Candidate generation (Phase 4). Candidate 0 is always ACT at z = 0 (the ablation baseline).
+ckpt: checkpoints/act_kl1
+n_candidates: 32
+k_execute: 8                 # executed steps per cycle (= ACT n_action_steps)
+z_scale: 1.0                 # z ~ N(0, z_scale^2) for candidates 1..N-1
+# Diversity source actually used: temporally-smooth action noise (step 3 of the agreed fallback list).
+# Lower kl_weight (1, 3) and scaled z (x2, x3) both left the end-point spread < 2 mm: the scripted
+# expert is near-deterministic, so the CVAE latent has nothing to encode and collapses at any KL weight.
+noise_std: 0.6               # in units of each joint's action std; chosen by results/phase4/diversity_*.json
+noise_smooth: 3.0            # Gaussian smoothing width (steps)
+noise_ramp: true             # noise grows from 0 at step 0, so candidates start at the current command

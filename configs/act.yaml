@@ -1,0 +1,35 @@
+# ACT proposer (LeRobot 0.7.1 ACTPolicy), trained on RAW HDF5 renders of data/expert (train split).
+seed: 0
+data:
+  root: data/expert
+  mask_mistakes: true          # no BC loss on action targets inside injected-mistake steps
+                               # (ACT should learn recoveries, not the mistakes themselves)
+policy:
+  chunk_size: 24               # 1.2 s of actions @ 20 Hz
+  n_action_steps: 8            # execute the first k=8 steps (0.4 s), then re-infer (planner uses the same k)
+  kl_weight: 10.0              # LeRobot default; lowered if candidate diversity is too small (see Phase 4 report)
+  latent_dim: 32
+  dim_model: 512
+  n_encoder_layers: 4
+  n_decoder_layers: 1
+  dropout: 0.1
+  vision_backbone: resnet18
+  pretrained_backbone_weights: ResNet18_Weights.IMAGENET1K_V1
+train:
+  steps: 20000
+  batch_size: 32               # 1.7 GiB peak with bf16 autocast (measured)
+  lr: 1.0e-4                   # transformer; higher than LeRobot's 1e-5 preset because of the short schedule
+  lr_backbone: 1.0e-5          # pretrained ResNet: small lr
+  weight_decay: 1.0e-4
+  warmup_steps: 500
+  grad_clip: 10.0
+  num_workers: 6
+  val_every: 1000
+  amp_bf16: true
+augment:                       # applied on GPU to training batches only
+  brightness: 0.15             # +- multiplicative
+  contrast: 0.15
+  saturation: 0.10
+  hue: 0.015                   # small: colour identity is the task signal, so keep hue shifts tiny
+  shift_px: 4                  # random translation up to +-4 px (pad + crop)
+out_dir: checkpoints/act

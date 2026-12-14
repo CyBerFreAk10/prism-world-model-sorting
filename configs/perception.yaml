@@ -1,0 +1,40 @@
+# HSV thresholds measured from rendered scenes (OpenCV scale: H 0-179, S/V 0-255).
+# Cubes + bin walls: S p5 >= ~150 in all modes; bin floor S ~85-130; table S <= ~120.
+seg:
+  hue:                        # [lo, hi]; lo > hi means the window wraps through 0 (red)
+    red:   [170, 8]
+    green: [50, 78]
+    blue:  [102, 125]
+  s_min: 140
+  v_min: 45
+  open_kernel: 3              # px; removes thin leftovers after the wall band is subtracted
+  refine_kernel: 7            # px; position refinement on the unsubtracted mask (walls <= 5 px, cube ~13 px)
+  cube_min_area: 18           # px; a full cube is ~170 px, a 30%-visible one ~50 px
+  cube_max_area: 450          # px; a lifted cube is closer to the camera, so larger
+  normalise: none             # none | grayworld | clahe | grayworld_clahe (lighting fix)
+
+bins:
+  outer_px: 32.5              # bin outline size in px (7.6 cm at wall-top height)
+  ring_width_px: 4            # wall top + visible inner face
+  min_score: 0.25             # template response below this = bin not visible (occluded); keep last
+  band_dilate_px: 2           # extra px removed around the wall band before cube detection
+
+geometry:                     # unprojection plane heights (m). Calibrated on the TRAIN split
+  cube_plane_z: 0.021         # calibrated on TRAIN: median err 0.64 mm (results/phase3/calibration.json)
+  bin_plane_z: 0.0205         # calibrated on TRAIN: median err 1.06 mm
+  cube_centre_z: 0.015        # reported z of an un-held cube (resting on the table)
+
+occlusion:
+  full_area_px: 175           # unoccluded cube top+sides at table height (measured ~170-190)
+  full_frac: 0.75             # blob smaller than this fraction = partial view
+  footprint_radius_px: 9      # cube half-diagonal (2.1 cm) in px: old cube's image footprint
+  inside_frac: 0.9            # partial sliver >= 90% inside that footprint = same, unmoved cube
+
+held:
+  q_band: [0.12, 0.30]        # gripper angle when closed on a 3 cm cube (measured 0.153-0.239)
+  max_dq: 0.02                # rad/step: gripper must be (nearly) stationary
+  min_tcp_z: 0.012            # TCP must be lifted (grasp height is 0.006; cube off the table above ~0.01)
+  attach_radius: 0.03         # m: a cube within this of the grip point is the one being held
+  detach_radius: 0.04         # m: a full-size blob seen farther than this from the grip point is not held
+  offset_site: [-0.0075, 0.0, 0.0128]  # cube centre in TCP-site frame when held (median over 2073 TRAIN frames)
+  release_q: 0.45             # gripper opened past this => released

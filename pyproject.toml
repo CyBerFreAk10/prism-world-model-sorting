@@ -1,0 +1,24 @@
+[project]
+name = "prism"
+version = "0.1.0"
+description = "PRISM: world-model-based robotic sorting (MuJoCo SO-101 simulation MVP)"
+requires-python = ">=3.12,<3.13"
+# Direct dependencies; exact versions of the full tree are in requirements.lock.
+dependencies = [
+    "mujoco==4.1.0",
+    "lerobot==0.7.1",          # pins torch 2.15.0, numpy 2.5.5, opencv-python-headless 4.14.0.94
+    "h5py==3.16.0",
+    "pyyaml==6.0.4",
+    "imageio==2.38.2",
+    "imageio-ffmpeg==0.8.2",
+    "matplotlib==3.11.2",
+    "scikit-learn==1.10.0",
+    "pytest==9.2.0",
+]
+
+[tool.setuptools.packages.find]
+include = ["prism*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

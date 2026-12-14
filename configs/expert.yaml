@@ -1,0 +1,43 @@
+# Scripted IK expert (replaces leader-arm teleop) + dataset generation.
+seed: 0
+
+motion:
+  max_joint_speed: 1.2        # rad/s, per joint, for joint-space interpolation
+  slow_joint_speed: 0.5       # rad/s for the final descent onto a cube
+  min_segment_steps: 3
+  transit_tip_z: 0.10         # hover height when moving between cube and bin
+  grip_open: 0.7              # rad; ~3.9 cm pad gap at the fingertips, leaves room in clusters
+  grip_open_wide: 1.0         # used when nothing is close along the closing axis
+  close_steps: 8              # gripper close duration (steps @20 Hz)
+  settle_steps: 3
+  release_steps: 6
+
+recovery:
+  max_attempts_per_cube: 3    # first try + 2 recoveries
+  lifted_z: 0.03              # cube centre above this after lift => grasp success
+
+imperfect:
+  episode_prob: 0.25          # fraction of episodes that get injected mistakes
+  # Probability weights of each mistake type (one is drawn per affected pick).
+  types:
+    offset_grasp: 0.3         # TCP displaced 0.8-1.6 cm sideways -> miss or weak off-centre grasp
+    high_grasp: 0.15          # closes 1.5-2.5 cm too high -> grasps air / clips top
+    early_release: 0.3        # opens the gripper mid-transport -> cube drops
+    slip: 0.25                # loosens the grip mid-transport + fast motion -> cube slips out
+  picks_affected: [1, 2]      # how many of the 3 picks in an imperfect episode get a mistake
+  offset_range: [0.008, 0.016]
+  high_range: [0.015, 0.025]
+  slip_grip: 0.38             # rad: pads barely touching the cube
+
+dataset:
+  out_dir: data/expert
+  n_episodes: 150
+  # Difficulty mix (modes are uniform over all 6). Hard scenes are over-represented on purpose.
+  difficulty_weights: {easy: 0.4, cluster: 0.2, bin_edge: 0.2, occluded: 0.2}
+  seed_offset: 0              # dataset scene seeds: seed_offset + episode index
+  splits: {train: 0.7, val: 0.15, test: 0.15}
+  # Eval (Phases 4-7) uses seeds >= 100000, which never appear in the dataset.
+  eval_seed_base: 100000
+  image_compression: gzip
+  image_compression_level: 4
+  max_steps: 1050             # = ceil50(1.25 x max expert length 803); results/phase2/episode_lengths.png
